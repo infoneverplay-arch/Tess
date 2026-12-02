@@ -61,14 +61,36 @@ function calc(){const e=+$("ev").value*60,i=+$("iv").value,f=+$("fps").value;if(
 $("len").textContent=Math.floor(l/60)+"m "+(l%60).toFixed(1)+"s";$("fr").textContent=n.toLocaleString();$("sp").textContent=Math.round(i*f)+"x";
 const g=n*($("mb").value||0)/1000;$("st").textContent=g>=1000?(g/1000).toFixed(2)+" TB":g.toFixed(1)+" GB"}
 document.querySelectorAll("input,select").forEach(e=>e.oninput=calc);calc();'''
+ND_TOOL='''<div class="tool"><div>
+<p style="margin:0;font-weight:700">Correct exposure now (from your meter)</p>
+<label>Aperture (f-stop)</label><input id="ma" type="number" value="11" step="0.1">
+<label>Shutter speed (1/x)</label><input id="ms" type="number" value="50">
+<label>ISO</label><input id="mi" type="number" value="800">
+<p style="margin:16px 0 0;font-weight:700">Settings you want</p>
+<label>Aperture (f-stop)</label><input id="wa" type="number" value="2.8" step="0.1">
+<label>Shutter speed (1/x) <span style="font-weight:400">(180&deg; rule: 2 x fps)</span></label><input id="ws" type="number" value="50">
+<label>ISO</label><input id="wi" type="number" value="800">
+</div><div class="out"><div>ND needed</div><div class="big" id="stops">-</div>
+<div class="row"><span>Optical density</span><b id="od">-</b></div><div class="row"><span>Filter factor</span><b id="ff">-</b></div>
+<div class="row"><span>Light let through</span><b id="pct">-</b></div><div class="row"><span>Filters to stack</span><b id="stack">-</b></div></div></div>'''
+ND_JS='''const $=i=>document.getElementById(i);const L=Math.log2;
+function calc(){const ma=+$("ma").value,ms=+$("ms").value,mi=+$("mi").value,wa=+$("wa").value,ws=+$("ws").value,wi=+$("wi").value;if(!ma||!ms||!mi||!wa||!ws||!wi)return;
+const s=Math.round((2*L(ma/wa)+L(ms/ws)+L(wi/mi))*3)/3;
+if(s<=0){$("stops").textContent=s<0?"None ("+(-s).toFixed(1)+" stops under)":"None";["od","ff","pct","stack"].forEach(i=>$(i).textContent="-");return}
+$("stops").textContent=s.toFixed(1)+" stops";$("od").textContent="ND "+(0.3*s).toFixed(1);$("ff").textContent="ND"+Math.round(Math.pow(2,s));
+const p=100/Math.pow(2,s);$("pct").textContent=(p>=1?p.toFixed(1):p.toPrecision(2))+"%";
+const F=[[10,"ND 3.0"],[6,"ND 1.8"],[3,"ND 0.9"],[2,"ND 0.6"],[1,"ND 0.3"]];let r=Math.round(s),o=[];for(const[v,n]of F)while(r>=v){o.push(n);r-=v}
+$("stack").textContent=(o.join(" + ")||"ND 0.3")+(Math.abs(s-Math.round(s))>0.01?" (nearest full stop)":"")}
+document.querySelectorAll("input").forEach(e=>e.oninput=calc);calc();'''
 ETSY_CTA=("Planning a shoot?","Grab ready-made call sheets, shot lists, budgets and schedules that work in Excel and Google Sheets.")
 PAGES=[
-dict(fn="index.html",title="Frame Math: Free Calculators for Filmmakers and Videographers",desc="Free filmmaking calculators: recording time and storage, depth of field, aspect ratio crop and timelapse. Fast, mobile friendly, no sign-up.",
+dict(fn="index.html",title="Frame Math: Free Calculators for Filmmakers and Videographers",desc="Free filmmaking calculators: recording time and storage, depth of field, aspect ratio crop, timelapse and ND filter stops. Fast, mobile friendly, no sign-up.",
  h1="Free calculators for filmmakers",lead="Quick answers on set and in prep. No sign-up, works on your phone.",
  tool='''<div class="cards"><a class="card" href="recording-time-calculator.html"><h3>Recording time & storage</h3><p>How many minutes fit on your card, and how many TB you need.</p></a>
 <a class="card" href="depth-of-field-calculator.html"><h3>Depth of field</h3><p>Near and far focus limits for any lens, aperture and sensor.</p></a>
 <a class="card" href="aspect-ratio-crop-calculator.html"><h3>Aspect ratio crop</h3><p>Exact crop and letterbox sizes for 2.39, 1.85, 9:16 and more.</p></a>
-<a class="card" href="timelapse-calculator.html"><h3>Timelapse</h3><p>Interval, frame count, clip length and storage.</p></a></div>''',js="",article="",gear=[],cta=ETSY_CTA),
+<a class="card" href="timelapse-calculator.html"><h3>Timelapse</h3><p>Interval, frame count, clip length and storage.</p></a>
+<a class="card" href="nd-filter-calculator.html"><h3>ND filter</h3><p>How many stops of ND you need to shoot wide open in daylight.</p></a></div>''',js="",article="",gear=[],cta=ETSY_CTA),
 dict(fn="recording-time-calculator.html",title="Video Recording Time & Storage Calculator (ProRes, H.264, H.265)",desc="Calculate how much recording time fits on your card and how much storage your footage needs, for ProRes, H.264 and H.265 at any frame rate.",
  h1="Recording time & storage calculator",lead="Pick a codec and frame rate to see minutes per card and total storage, including backups.",tool=REC_TOOL,js=REC_JS,
  article='''<h2>How this works</h2><p>Video file size depends on bitrate: megabits per second. Divide by 8 to get megabytes per second, and multiply by your recording time. ProRes bitrates scale with frame rate, so 4K ProRes 422 HQ at 60 fps is about twice the size of 30 fps. Long-GOP codecs like H.264 and H.265 use whatever bitrate your camera is set to, so check your menu and type it in.</p>
@@ -87,4 +109,11 @@ dict(fn="timelapse-calculator.html",title="Timelapse Calculator: Interval, Frame
  h1="Timelapse calculator",lead="Work out your interval, frame count and final clip length before you set up.",tool=TL_TOOL,js=TL_JS,
  article='''<h2>Choosing an interval</h2><p>Fast clouds and traffic look good at 1 to 3 seconds. Sunsets and moving shadows work at 3 to 10 seconds. Construction and plants growing need minutes between frames. A 10 second clip at 24 fps needs 240 frames.</p>''',
  gear=[("Intervalometers","intervalometer"),("Sturdy travel tripods","carbon fiber tripod"),("Motion control sliders","motorized camera slider")],cta=ETSY_CTA),
+dict(fn="nd-filter-calculator.html",title="ND Filter Calculator: Stops, Optical Density (ND 0.9, ND 1.8) & Filter Factor",desc="Free ND filter calculator for video and photo. Enter your metered exposure and the aperture, shutter and ISO you want to get the stops of ND, optical density (ND 0.6, 0.9, 1.2) and filter factor (ND8, ND64).",
+ h1="ND filter calculator",lead="Find how much neutral density you need to shoot at the aperture and shutter you want, in any light.",tool=ND_TOOL,js=ND_JS,
+ article='''<h2>How this works</h2><p>Meter the scene at your current settings, then enter the aperture, shutter and ISO you want. Every full f-stop wider doubles the light, and so does halving the shutter speed or doubling the ISO. The calculator adds those stops up, rounds to the nearest third, and tells you how much light the filter has to block.</p>
+<h2>Reading ND names</h2><p>Cinema filters use optical density: each 0.3 is one stop, so ND 0.9 is 3 stops and ND 1.8 is 6. Photo filters use the filter factor instead: ND8 is 3 stops and ND64 is 6. Stacked filters add up in density, so ND 0.6 + ND 0.9 gives ND 1.5, or 5 stops.</p>
+<h2>A quick example</h2><p>Bright sun meters f/11 at 1/50 and ISO 800. To shoot at f/2.8 you open up 4 stops, so you need ND 1.2 (ND16). If your camera's base ISO is 400, drop to it and you only need ND 0.9.</p>
+<p>Strong ND, about 6 stops and up, can add infrared contamination that turns blacks reddish. Use IR-cut ND filters for heavy daylight work, and check skin tones on a monitor.</p>''',
+ gear=[("Variable ND filters","variable ND filter 82mm"),("IR ND filter sets for matte boxes","4x5.65 IRND filter set"),("Step-up rings to share one filter","step up ring set")],cta=ETSY_CTA),
 ]
