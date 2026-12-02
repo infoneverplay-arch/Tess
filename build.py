@@ -6,7 +6,7 @@ AMZ_TAG="YOURTAG-20"  # Amazon Associates tag, after approval
 def amz(q):
     u=f"https://www.amazon.com/s?k={q.replace(' ','+')}"
     return u if AMZ_TAG.startswith("YOUR") else u+f"&tag={AMZ_TAG}"
-NAV=[("index.html","Home"),("recording-time-calculator.html","Storage"),("depth-of-field-calculator.html","Depth of Field"),("aspect-ratio-crop-calculator.html","Aspect Ratio"),("timelapse-calculator.html","Timelapse")]
+NAV=[("index.html","Home"),("recording-time-calculator.html","Storage"),("depth-of-field-calculator.html","Depth of Field"),("aspect-ratio-crop-calculator.html","Aspect Ratio"),("timelapse-calculator.html","Timelapse"),("nd-filter-calculator.html","ND Filter")]
 def page(fn,title,desc,h1,lead,tool,js,article,gear,cta):
     nav="".join(f'<a href="{h}">{t}</a>' for h,t in NAV[1:])
     g="" if not gear else '<section class="gear"><h2>Gear that helps</h2><ul>'+"".join(f'<li><a href="{amz(q)}" rel="sponsored nofollow" target="_blank">{t}</a></li>' for t,q in gear)+'</ul>'+('' if AMZ_TAG.startswith('YOUR') else '<p style="font-size:13px;color:var(--muted)">As an Amazon Associate we earn from qualifying purchases.</p>')+'</section>'

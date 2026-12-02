@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ND Filter Calculator: Stops, Optical Density (ND 0.9, ND 1.8) & Filter Factor</title><meta name="description" content="Free ND filter calculator for video and photo. Enter your metered exposure and the aperture, shutter and ISO you want to get the stops of ND, optical density (ND 0.6, 0.9, 1.2) and filter factor (ND8, ND64)."><link rel="canonical" href="https://infoneverplay-arch.github.io/Tess/nd-filter-calculator.html"><link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ND filter calculator", "url": "https://infoneverplay-arch.github.io/Tess/nd-filter-calculator.html", "applicationCategory": "MultimediaApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script></head><body><header><nav class="nav"><a class="brand" href="index.html">Frame Math</a><a href="recording-time-calculator.html">Storage</a><a href="depth-of-field-calculator.html">Depth of Field</a><a href="aspect-ratio-crop-calculator.html">Aspect Ratio</a><a href="timelapse-calculator.html">Timelapse</a><a href="nd-filter-calculator.html">ND Filter</a></nav></header>
+<main><h1>ND filter calculator</h1><p class="lead">Find how much neutral density you need to shoot at the aperture and shutter you want, in any light.</p><div class="tool"><div>
+<p style="margin:0;font-weight:700">Correct exposure now (from your meter)</p>
+<label>Aperture (f-stop)</label><input id="ma" type="number" value="11" step="0.1">
+<label>Shutter speed (1/x)</label><input id="ms" type="number" value="50">
+<label>ISO</label><input id="mi" type="number" value="800">
+<p style="margin:16px 0 0;font-weight:700">Settings you want</p>
+<label>Aperture (f-stop)</label><input id="wa" type="number" value="2.8" step="0.1">
+<label>Shutter speed (1/x) <span style="font-weight:400">(180&deg; rule: 2 x fps)</span></label><input id="ws" type="number" value="50">
+<label>ISO</label><input id="wi" type="number" value="800">
+</div><div class="out"><div>ND needed</div><div class="big" id="stops">-</div>
+<div class="row"><span>Optical density</span><b id="od">-</b></div><div class="row"><span>Filter factor</span><b id="ff">-</b></div>
+<div class="row"><span>Light let through</span><b id="pct">-</b></div><div class="row"><span>Filters to stack</span><b id="stack">-</b></div></div></div><section class="cta"><h2>Planning a shoot?</h2><p>Grab ready-made call sheets, shot lists, budgets and schedules that work in Excel and Google Sheets.</p><a href="https://www.etsy.com/shop/FrameMathStudio" target="_blank">See the templates &rarr;</a></section><article><h2>How this works</h2><p>Meter the scene at your current settings, then enter the aperture, shutter and ISO you want. Every full f-stop wider doubles the light, and so does halving the shutter speed or doubling the ISO. The calculator adds those stops up, rounds to the nearest third, and tells you how much light the filter has to block.</p>
+<h2>Reading ND names</h2><p>Cinema filters use optical density: each 0.3 is one stop, so ND 0.9 is 3 stops and ND 1.8 is 6. Photo filters use the filter factor instead: ND8 is 3 stops and ND64 is 6. Stacked filters add up in density, so ND 0.6 + ND 0.9 gives ND 1.5, or 5 stops.</p>
+<h2>A quick example</h2><p>Bright sun meters f/11 at 1/50 and ISO 800. To shoot at f/2.8 you open up 4 stops, so you need ND 1.2 (ND16). If your camera's base ISO is 400, drop to it and you only need ND 0.9.</p>
+<p>Strong ND, about 6 stops and up, can add infrared contamination that turns blacks reddish. Use IR-cut ND filters for heavy daylight work, and check skin tones on a monitor.</p></article><section class="gear"><h2>Gear that helps</h2><ul><li><a href="https://www.amazon.com/s?k=variable+ND+filter+82mm" rel="sponsored nofollow" target="_blank">Variable ND filters</a></li><li><a href="https://www.amazon.com/s?k=4x5.65+IRND+filter+set" rel="sponsored nofollow" target="_blank">IR ND filter sets for matte boxes</a></li><li><a href="https://www.amazon.com/s?k=step+up+ring+set" rel="sponsored nofollow" target="_blank">Step-up rings to share one filter</a></li></ul></section></main>
+<footer>Free tools for filmmakers. Results are estimates; always check your camera's manual. Some links are affiliate links, which support this site at no cost to you. &copy; 2026 Frame Math</footer>
+<script>const $=i=>document.getElementById(i);const L=Math.log2;
+function calc(){const ma=+$("ma").value,ms=+$("ms").value,mi=+$("mi").value,wa=+$("wa").value,ws=+$("ws").value,wi=+$("wi").value;if(!ma||!ms||!mi||!wa||!ws||!wi)return;
+const s=Math.round((2*L(ma/wa)+L(ms/ws)+L(wi/mi))*3)/3;
+if(s<=0){$("stops").textContent=s<0?"None ("+(-s).toFixed(1)+" stops under)":"None";["od","ff","pct","stack"].forEach(i=>$(i).textContent="-");return}
+$("stops").textContent=s.toFixed(1)+" stops";$("od").textContent="ND "+(0.3*s).toFixed(1);$("ff").textContent="ND"+Math.round(Math.pow(2,s));
+const p=100/Math.pow(2,s);$("pct").textContent=(p>=1?p.toFixed(1):p.toPrecision(2))+"%";
+const F=[[10,"ND 3.0"],[6,"ND 1.8"],[3,"ND 0.9"],[2,"ND 0.6"],[1,"ND 0.3"]];let r=Math.round(s),o=[];for(const[v,n]of F)while(r>=v){o.push(n);r-=v}
+$("stack").textContent=(o.join(" + ")||"ND 0.3")+(Math.abs(s-Math.round(s))>0.01?" (nearest full stop)":"")}
+document.querySelectorAll("input").forEach(e=>e.oninput=calc);calc();</script></body></html>
