@@ -8,6 +8,7 @@ import type { InitResponse, LeaderRow, SolveResponse } from '../shared/api';
 import { Board } from './Board';
 import { Builder } from './Builder';
 import { getInit, sendComment, sendSolve, sendStart } from './api';
+import { sfx } from './sfx';
 import { Clapper, Icon, Stars, fmt, storage, untilNextDaily, useToast } from './ui';
 
 const HowTo = ({ onClose, boards }: { onClose: () => void; boards: number }) => (
@@ -162,6 +163,8 @@ const Game = ({ init, onBuild }: { init: InitResponse; onBuild: () => void }) =>
   const [won, setWon] = useState<null | 'show' | 'hidden'>(init.me.solved ? 'show' : null);
   const [result, setResult] = useState<SolveResponse | null>(null);
   const [finalMs, setFinalMs] = useState<number | null>(null);
+  const [flash, setFlash] = useState(false);
+  const [muted, setMuted] = useState(() => sfx.isMuted());
   const [lb, setLb] = useState(false);
   const [shake, setShake] = useState(false);
   const [taps, setTaps] = useState(0);
@@ -209,6 +212,7 @@ const Game = ({ init, onBuild }: { init: InitResponse; onBuild: () => void }) =>
           setShake(true);
           setTimeout(() => setShake(false), 400);
           show('Out of bounce boards. Tap one to move it.');
+          sfx.deny();
           return;
         }
         next[idx] = '/';
@@ -217,7 +221,14 @@ const Game = ({ init, onBuild }: { init: InitResponse; onBuild: () => void }) =>
       setTaps((t) => t + 1);
       setLast(idx);
       setPlaced(next);
-      if (simulate(puzzle, next).solved) void finish(next);
+      sfx.place();
+      const before = simulate(puzzle, placed).lit.length;
+      const after = simulate(puzzle, next);
+      if (after.solved) {
+        setFlash(true);
+        sfx.wrap();
+        void finish(next);
+      } else if (after.lit.length > before) sfx.lit(after.lit.length);
     },
     [won, puzzle, placed, used, show, finish]
   );
@@ -244,13 +255,16 @@ const Game = ({ init, onBuild }: { init: InitResponse; onBuild: () => void }) =>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span className="chip">⏱ {won && init.me.solved ? fmt(init.me.timeMs) : fmt(elapsed)}</span>
+          <button className="iconbtn" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted(sfx.toggle())}>
+            {muted ? '🔇' : '🔊'}
+          </button>
           <button className="iconbtn" aria-label="How to play" onClick={() => setHow(true)}>
             ?
           </button>
         </div>
       </div>
 
-      <div className="board-wrap">
+      <div className={`board-wrap ${flash ? 'flash' : ''}`}>
         <Board puzzle={puzzle} placed={placed} beam={beam} onCell={onCell} lastPlaced={last} />
       </div>
 
@@ -311,6 +325,7 @@ const Game = ({ init, onBuild }: { init: InitResponse; onBuild: () => void }) =>
           onBuild={onBuild}
           onReplay={() => {
             setWon(null);
+            setFlash(false);
             setPlaced({});
             setFinalMs(null);
             setStartAt(Date.now());

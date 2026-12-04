@@ -456,3 +456,21 @@ select.namesel {
   transform-origin: 0% 100%;
   animation: clap 0.9s ease-out;
 }
+
+@keyframes stageflash {
+  0% {
+    filter: brightness(1);
+  }
+  25% {
+    filter: brightness(1.9) saturate(1.3);
+  }
+  100% {
+    filter: brightness(1.15);
+  }
+}
+.board-wrap.flash {
+  animation: stageflash 0.9s ease-out forwards;
+}
+.iconbtn {
+  font-size: 15px;
+}
