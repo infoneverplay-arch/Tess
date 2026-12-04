@@ -91,6 +91,11 @@ api.post('/solve', async (c) => {
     const user = (await reddit.getCurrentUsername()) ?? null;
     const pid = puzzle.id;
     let firstSolve = false;
+    const setupKey = Object.keys(placed)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((k) => `${k}${placed[k]}`)
+      .join(',');
     let streak = await getStreak(user);
     if (user) {
       const prior = await redis.zScore(`lb:${pid}`, user);
@@ -100,9 +105,16 @@ api.post('/solve', async (c) => {
         await redis.hSetNX(`plays:${pid}`, user, String(Date.now()));
         if (meta.kind === 'daily' && meta.number >= dayNumber() - 1) streak = await bumpStreak(user, meta.number);
         await redis.hIncrBy('totals', 'solves', 1);
+        await redis.zIncrBy(`setups:${pid}`, setupKey, 1);
       }
     }
-    const [stats, me, leaderboard] = await Promise.all([getStats(pid), getMine(pid, user), getLeaderboard(pid)]);
+    const [stats, me, leaderboard, sameCount] = await Promise.all([
+      getStats(pid),
+      getMine(pid, user),
+      getLeaderboard(pid),
+      redis.zScore(`setups:${pid}`, setupKey),
+    ]);
+    const sameSetup = stats.solves > 0 && sameCount !== undefined ? Math.round((sameCount / stats.solves) * 100) : null;
     const t = me.timeMs ?? timeMs;
     const label = meta.kind === 'daily' ? `Gaffer #${meta.number}` : 'a community set';
     const lit = simulate(puzzle, placed).actors.length;
@@ -110,7 +122,7 @@ api.post('/solve', async (c) => {
       `🎬 Lit ${label} in ${fmtTime(t)}: ${lit}/${lit} actors, ${Object.keys(placed).length} bounce boards` +
       (me.beat !== null && stats.solves > 1 ? `, faster than ${me.beat}% of gaffers` : '') +
       (streak.current > 1 ? ` · 🔥 ${streak.current}-day streak` : '');
-    return c.json<SolveResponse>({ type: 'solve', ok: true, firstSolve, me, stats, streak, leaderboard, shareText });
+    return c.json<SolveResponse>({ type: 'solve', ok: true, firstSolve, me, stats, streak, leaderboard, shareText, sameSetup });
   } catch (e) {
     console.error('solve failed', e);
     return c.json(err('Could not save your time'), 500);

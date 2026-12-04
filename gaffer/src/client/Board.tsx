@@ -48,7 +48,7 @@ const Lamp = ({ x, y, dir }: { x: number; y: number; dir: number }) => {
   const ly = y + 0.5 - DY[dir as 0] * 0.95;
   const angle = [-90, 0, 90, 180][dir] ?? 0;
   return (
-    <g transform={`translate(${lx} ${ly}) rotate(${angle}) scale(1.25)`}>
+    <g transform={`translate(${lx} ${ly}) rotate(${angle}) scale(1.25)`} pointerEvents="none">
       <path d="M0.05 -0.05 L0.55 -0.32 L0.55 0.32 L0.05 0.05 Z" fill="#ffdf9a" opacity={0.16} />
       <rect x={-0.34} y={-0.2} width={0.4} height={0.4} rx={0.06} fill="#2b3142" stroke="#59627a" strokeWidth={0.03} />
       <rect x={-0.4} y={-0.12} width={0.06} height={0.24} rx={0.02} fill="#59627a" />
@@ -158,7 +158,7 @@ export const Board = memo(function Board({ puzzle, placed, beam, onCell, onEdge,
             stroke="#2a3145"
             strokeDasharray="0.08 0.08"
             strokeWidth={0.02}
-            className="cell-hit"
+            className="edge-hit"
             onClick={() => onEdge(ex, ey)}
           />
         );

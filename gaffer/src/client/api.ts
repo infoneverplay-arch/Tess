@@ -78,6 +78,7 @@ export const sendSolve = async (init: InitResponse, req: SolveRequest): Promise<
       streak: { current: init.streak.current + 1, best: init.streak.best },
       leaderboard: init.leaderboard,
       shareText: `🎬 Lit Gaffer #${init.number} in 0:42: ${lit}/${lit} actors`,
+      sameSetup: 64,
     };
   }
   return post<SolveResponse>('/api/solve', req);

@@ -110,7 +110,8 @@ body,
   max-height: 100%;
   touch-action: manipulation;
 }
-.cell-hit {
+.cell-hit,
+.edge-hit {
   cursor: pointer;
 }
 

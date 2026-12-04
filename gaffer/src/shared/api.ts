@@ -51,6 +51,8 @@ export type SolveResponse = {
   streak: Streak;
   leaderboard: LeaderRow[];
   shareText: string;
+  /** Share of solvers (0..100) who used exactly the same boards. */
+  sameSetup: number | null;
 };
 
 export type CommentResponse = { type: 'comment'; ok: boolean; message: string };

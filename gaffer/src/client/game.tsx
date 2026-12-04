@@ -107,6 +107,13 @@ const Wrap = ({
         <div className="muted">{init.kind === 'daily' ? `${init.title} · ${init.weekday}` : `"${init.title}" by u/${init.author}`}</div>
         <div className="bigtime">{fmt(me.timeMs)}</div>
         {me.beat !== null && stats.solves > 1 && <div className="muted">Faster than {me.beat}% of gaffers</div>}
+        {result?.sameSetup != null && stats.solves > 2 && (
+          <div className="muted" style={{ marginTop: 4 }}>
+            {result.sameSetup <= 10
+              ? `Original lighting! Only ${result.sameSetup}% of gaffers used your setup.`
+              : `${result.sameSetup}% of gaffers lit it the same way you did.`}
+          </div>
+        )}
         <div className="statrow">
           <div className="stat">
             <b>{me.rank ? `#${me.rank}` : '–'}</b>
